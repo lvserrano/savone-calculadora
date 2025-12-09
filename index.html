@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Aromática</title>
+
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+
+    <style>
+        /* ==================== RESET E CONFIGURAÇÕES GLOBAIS ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ==================== CONTAINER PRINCIPAL ==================== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ==================== CABEÇALHO ==================== */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #9e9e9e;
+            font-weight: 300;
+        }
+
+        /* ==================== CARDS ==================== */
+        .card {
+            background-color: #1e1e1e;
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: #03dac6;
+            font-size: 1.2rem;
+        }
+
+        /* ==================== FORMULÁRIOS ==================== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #b0b0b0;
+            font-weight: 400;
+        }
+
+        select,
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #03dac6;
+        }
+
+        select option {
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        /* ==================== BOTÕES ==================== */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #03dac6;
+            color: #121212;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #02c4b0;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        /* ==================== RESULTADOS DA FÓRMULA ==================== */
+        .formula-results {
+            display: none;
+            /* Oculto por padrão até calcular */
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .formula-results.active {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #252525;
+            border-left: 3px solid #03dac6;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .ingredient-name {
+            font-size: 0.95rem;
+            color: #e0e0e0;
+        }
+
+        .ingredient-value {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #03dac6;
+        }
+
+        /* ==================== SEÇÃO DE CUSTOS ==================== */
+        .cost-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .price-results {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #252525;
+            border-radius: 4px;
+            border: 1px solid #3a3a3a;
+        }
+
+        .price-results.active {
+            display: block;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .price-item:last-child {
+            border-bottom: none;
+        }
+
+        .price-label {
+            font-size: 0.95rem;
+            color: #b0b0b0;
+        }
+
+        .price-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* ==================== EMBALAGENS E ACESSÓRIOS ==================== */
+        .packaging-options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .packaging-item {
+            background-color: #252525;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .packaging-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .packaging-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #03dac6;
+        }
+
+        .packaging-checkbox label {
+            margin: 0;
+            cursor: pointer;
+            color: #e0e0e0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .packaging-checkbox label i {
+            color: #03dac6;
+        }
+
+        .packaging-input {
+            margin-left: 30px;
+        }
+
+        .packaging-input input {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+        }
+
+        .production-config {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ==================== RESULTADOS DE PREÇO MELHORADOS ==================== */
+        .price-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .price-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-item.highlight {
+            background-color: #1a2e2a;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 3px solid #03dac6;
+        }
+
+        .price-item.highlight .price-label {
+            color: #03dac6;
+            font-weight: 500;
+        }
+
+        .price-item.highlight .price-value {
+            color: #03dac6;
+            font-size: 1.5rem;
+        }
+
+        /* ==================== RODAPÉ ==================== */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #2a2a2a;
+            color: #6a6a6a;
+            font-size: 0.9rem;
+        }
+
+        footer i {
+            color: #03dac6;
+            margin: 0 5px;
+        }
+
+        /* ==================== RESPONSIVIDADE ==================== */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .cost-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== ANIMAÇÕES SUTIS ==================== */
+        .card,
+        .ingredient-item,
+        .price-results {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- ==================== CABEÇALHO ==================== -->
+        <header>
+            <h1><i class="fas fa-flask"></i> Calculadora Aromática</h1>
+            <p class="subtitle">Monte suas fórmulas de forma simples e precisa</p>
+        </header>
+
+        <!-- ==================== SEÇÃO: CALCULADORA DE FÓRMULAS ==================== -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-calculator"></i>
+                Calculadora de Fórmulas
+            </h2>
+
+            <div class="form-group">
+                <label for="productType">
+                    <i class="fas fa-spray-can"></i> Tipo de Produto
+                </label>
+                <select id="productType" onchange="calculateFormula()">
+                    <option value="">Selecione um produto</option>
+                    <option value="difusor">Difusor de Varetas</option>
+                    <option value="spray">Home Spray</option>
+                    <option value="lencol">Água para Lençóis</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="volume">
+                    <i class="fas fa-fill-drip"></i> Volume Desejado (ml)
+                </label>
+                <input type="number" id="volume" placeholder="Ex: 100" min="1" oninput="calculateFormula()">
+            </div>
+
+            <!-- Resultados da fórmula -->
+            <div class="formula-results" id="formulaResults">
+                <p class="results-title">
+                    <i class="fas fa-vial"></i> Composição da Fórmula
+                </p>
+                <div id="ingredientsList"></div>
+            </div>
+        </div>
+
+        <!-- ==================== SEÇÃO: EMBALAGENS E ACESSÓRIOS ==================== -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-box"></i>
+                Embalagens e Acessórios
+            </h2>
+
+            <p style="color: #9e9e9e; margin-bottom: 20px; font-size: 0.9rem;">
+                <i class="fas fa-info-circle"></i> Selecione os itens necessários para finalizar seu produto
+            </p>
+
+            <div class="packaging-options">
+                <div class="packaging-item">
+                    <div class="packaging-checkbox">
+                        <input type="checkbox" id="useFrasco" onchange="togglePackagingInput('frasco')">
+                        <label for="useFrasco">
+                            <i class="fas fa-bottle-droplet"></i> Frasco
+                        </label>
+                    </div>
+                    <div class="packaging-input" id="input_frasco" style="display: none;">
+                        <input type="number" id="price_frasco" placeholder="Preço unitário (R$)" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="packaging-item">
+                    <div class="packaging-checkbox">
+                        <input type="checkbox" id="useEmbalagem" onchange="togglePackagingInput('embalagem')">
+                        <label for="useEmbalagem">
+                            <i class="fas fa-box-open"></i> Embalagem/Caixa
+                        </label>
+                    </div>
+                    <div class="packaging-input" id="input_embalagem" style="display: none;">
+                        <input type="number" id="price_embalagem" placeholder="Preço unitário (R$)" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="packaging-item">
+                    <div class="packaging-checkbox">
+                        <input type="checkbox" id="useVaretas" onchange="togglePackagingInput('varetas')">
+                        <label for="useVaretas">
+                            <i class="fas fa-wand-magic-sparkles"></i> Varetas/Difusores
+                        </label>
+                    </div>
+                    <div class="packaging-input" id="input_varetas" style="display: none;">
+                        <input type="number" id="price_varetas" placeholder="Preço unitário (R$)" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="packaging-item">
+                    <div class="packaging-checkbox">
+                        <input type="checkbox" id="useRotulo" onchange="togglePackagingInput('rotulo')">
+                        <label for="useRotulo">
+                            <i class="fas fa-tag"></i> Rótulo/Etiqueta
+                        </label>
+                    </div>
+                    <div class="packaging-input" id="input_rotulo" style="display: none;">
+                        <input type="number" id="price_rotulo" placeholder="Preço unitário (R$)" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="packaging-item">
+                    <div class="packaging-checkbox">
+                        <input type="checkbox" id="useValvula" onchange="togglePackagingInput('valvula')">
+                        <label for="useValvula">
+                            <i class="fas fa-spray-can"></i> Válvula Spray
+                        </label>
+                    </div>
+                    <div class="packaging-input" id="input_valvula" style="display: none;">
+                        <input type="number" id="price_valvula" placeholder="Preço unitário (R$)" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="packaging-item">
+                    <div class="packaging-checkbox">
+                        <input type="checkbox" id="useOutros" onchange="togglePackagingInput('outros')">
+                        <label for="useOutros">
+                            <i class="fas fa-ellipsis-h"></i> Outros Acessórios
+                        </label>
+                    </div>
+                    <div class="packaging-input" id="input_outros" style="display: none;">
+                        <input type="number" id="price_outros" placeholder="Preço unitário (R$)" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SEÇÃO: CALCULADORA DE CUSTO ==================== -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-dollar-sign"></i>
+                Calculadora de Custo e Preço de Venda
+            </h2>
+
+            <div class="cost-inputs" id="costInputs">
+                <!-- Inputs serão gerados dinamicamente aqui -->
+            </div>
+
+            <div class="production-config">
+                <div class="form-group">
+                    <label for="quantity">
+                        <i class="fas fa-boxes"></i> Quantidade de Unidades
+                    </label>
+                    <input type="number" id="quantity" placeholder="Ex: 10" min="1" value="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="profitMargin">
+                        <i class="fas fa-percent"></i> Margem de Lucro (%)
+                    </label>
+                    <input type="number" id="profitMargin" placeholder="Ex: 50" min="0" value="50">
+                </div>
+            </div>
+
+            <button class="btn" onclick="calculatePrice()">
+                <i class="fas fa-chart-line"></i> Calcular Custo e Preço
+            </button>
+
+            <!-- Resultados de preço -->
+            <div class="price-results" id="priceResults">
+                <div class="price-section">
+                    <p class="section-title">Custo por Unidade</p>
+                    <div class="price-item">
+                        <span class="price-label">Ingredientes</span>
+                        <span class="price-value" id="ingredientsCost">R$ 0,00</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="price-label">Embalagens</span>
+                        <span class="price-value" id="packagingCost">R$ 0,00</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="price-label">Custo Unitário Total</span>
+                        <span class="price-value" id="unitCost">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <p class="section-title">Produção Total (<span id="totalQuantity">1</span> unidade<span id="pluralS">s</span>)</p>
+                    <div class="price-item">
+                        <span class="price-label">Custo Total</span>
+                        <span class="price-value" id="totalCost">R$ 0,00</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="price-label">Receita Total</span>
+                        <span class="price-value" id="totalRevenue">R$ 0,00</span>
+                    </div>
+                    <div class="price-item highlight">
+                        <span class="price-label">Lucro Total</span>
+                        <span class="price-value" id="totalProfit">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <p class="section-title">Recomendação de Venda</p>
+                    <div class="price-item highlight">
+                        <span class="price-label">Preço de Venda Unitário</span>
+                        <span class="price-value" id="salePrice">R$ 0,00</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="price-label">Lucro por Unidade</span>
+                        <span class="price-value" id="unitProfit">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RODAPÉ ==================== -->
+        <footer>
+            Feito com <i class="fas fa-heart"></i> por <strong>Savonê</strong>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== FÓRMULAS DOS PRODUTOS ====================
+        const formulas = {
+            difusor: {
+                name: 'Difusor de Varetas',
+                ingredients: {
+                    'Álcool de cereais': 70,
+                    'Essência': 20,
+                    'Água': 10
+                }
+            },
+            spray: {
+                name: 'Home Spray',
+                ingredients: {
+                    'Álcool de cereais': 70,
+                    'Essência': 10,
+                    'Água': 20
+                }
+            },
+            lencol: {
+                name: 'Água para Lençóis',
+                ingredients: {
+                    'Álcool de cereais': 20,
+                    'Essência hidrossolúvel': 10,
+                    'Água': 70,
+                    'Renex 95 (opcional)': 2
+                }
+            }
+        };
+
+        // Armazena os valores calculados da fórmula atual
+        let currentFormula = null;
+
+        // ==================== CALCULAR FÓRMULA ====================
+        function calculateFormula() {
+            const productType = document.getElementById('productType').value;
+            const volume = parseFloat(document.getElementById('volume').value);
+
+            // Validação básica
+            if (!productType || !volume || volume <= 0) {
+                document.getElementById('formulaResults').classList.remove('active');
+                document.getElementById('costInputs').innerHTML = '';
+                document.getElementById('priceResults').classList.remove('active');
+                return;
+            }
+
+            const formula = formulas[productType];
+            const ingredientsList = document.getElementById('ingredientsList');
+            ingredientsList.innerHTML = '';
+
+            // Armazena os valores calculados
+            currentFormula = {
+                productType: productType,
+                volume: volume,
+                ingredients: {}
+            };
+
+            // Calcula e exibe cada ingrediente
+            for (let [ingredient, percentage] of Object.entries(formula.ingredients)) {
+                const amount = (volume * percentage) / 100;
+                currentFormula.ingredients[ingredient] = amount;
+
+                const item = document.createElement('div');
+                item.className = 'ingredient-item';
+                item.innerHTML = `
+                    <span class="ingredient-name">${ingredient} (${percentage}%)</span>
+                    <span class="ingredient-value">${amount.toFixed(2)} ml</span>
+                `;
+                ingredientsList.appendChild(item);
+            }
+
+            // Mostra os resultados
+            document.getElementById('formulaResults').classList.add('active');
+
+            // Gera os campos de preço
+            generateCostInputs();
+        }
+
+        // ==================== GERAR CAMPOS DE CUSTO ====================
+        function generateCostInputs() {
+            if (!currentFormula) return;
+
+            const costInputs = document.getElementById('costInputs');
+            costInputs.innerHTML = '';
+
+            for (let ingredient of Object.keys(currentFormula.ingredients)) {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.innerHTML = `
+                    <label for="price_${ingredient.replace(/\s+/g, '_')}">
+                        <i class="fas fa-tag"></i> ${ingredient} (R$/L)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="price_${ingredient.replace(/\s+/g, '_')}"
+                        placeholder="0.00"
+                        step="0.01"
+                        min="0"
+                    >
+                `;
+                costInputs.appendChild(div);
+            }
+        }
+
+        // ==================== CONTROLE DE EMBALAGENS ====================
+        function togglePackagingInput(type) {
+            const checkbox = document.getElementById(`use${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            const input = document.getElementById(`input_${type}`);
+
+            if (checkbox.checked) {
+                input.style.display = 'block';
+            } else {
+                input.style.display = 'none';
+                document.getElementById(`price_${type}`).value = '';
+            }
+        }
+
+        // ==================== CALCULAR PREÇO COMPLETO ====================
+        function calculatePrice() {
+            if (!currentFormula) {
+                alert('Por favor, calcule a fórmula primeiro!');
+                return;
+            }
+
+            let ingredientsCost = 0;
+
+            // Calcula o custo dos ingredientes
+            for (let [ingredient, amount] of Object.entries(currentFormula.ingredients)) {
+                const priceInput = document.getElementById(`price_${ingredient.replace(/\s+/g, '_')}`);
+                const pricePerLiter = parseFloat(priceInput.value) || 0;
+
+                // Converte ml para litros e calcula o custo
+                const costForIngredient = (amount / 1000) * pricePerLiter;
+                ingredientsCost += costForIngredient;
+            }
+
+            // Calcula o custo das embalagens
+            let packagingCost = 0;
+            const packagingTypes = ['frasco', 'embalagem', 'varetas', 'rotulo', 'valvula', 'outros'];
+
+            packagingTypes.forEach(type => {
+                const checkbox = document.getElementById(`use${type.charAt(0).toUpperCase() + type.slice(1)}`);
+                if (checkbox && checkbox.checked) {
+                    const priceInput = document.getElementById(`price_${type}`);
+                    const price = parseFloat(priceInput.value) || 0;
+                    packagingCost += price;
+                }
+            });
+
+            // Custo unitário total
+            const unitCost = ingredientsCost + packagingCost;
+
+            // Quantidade de unidades
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+
+            // Calcula preço de venda e lucro
+            const profitMargin = parseFloat(document.getElementById('profitMargin').value) || 0;
+            const salePrice = unitCost * (1 + profitMargin / 100);
+            const unitProfit = salePrice - unitCost;
+
+            // Cálculos totais
+            const totalCost = unitCost * quantity;
+            const totalRevenue = salePrice * quantity;
+            const totalProfit = unitProfit * quantity;
+
+            // Exibe os resultados
+            document.getElementById('ingredientsCost').textContent = `R$ ${ingredientsCost.toFixed(2)}`;
+            document.getElementById('packagingCost').textContent = `R$ ${packagingCost.toFixed(2)}`;
+            document.getElementById('unitCost').textContent = `R$ ${unitCost.toFixed(2)}`;
+
+            document.getElementById('totalQuantity').textContent = quantity;
+            document.getElementById('pluralS').textContent = quantity > 1 ? 's' : '';
+            document.getElementById('totalCost').textContent = `R$ ${totalCost.toFixed(2)}`;
+            document.getElementById('totalRevenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+            document.getElementById('totalProfit').textContent = `R$ ${totalProfit.toFixed(2)}`;
+
+            document.getElementById('salePrice').textContent = `R$ ${salePrice.toFixed(2)}`;
+            document.getElementById('unitProfit').textContent = `R$ ${unitProfit.toFixed(2)}`;
+
+            document.getElementById('priceResults').classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
